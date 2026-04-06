@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const tabs = [
@@ -49,22 +50,47 @@ const tabs = [
   },
 ]
 
+function useIsPWA() {
+  const [isPWA, setIsPWA] = useState(false)
+
+  useEffect(() => {
+    // Check if running as installed PWA (standalone mode)
+    const check = () => {
+      const standalone = window.matchMedia('(display-mode: standalone)').matches
+      // Also check iOS Safari standalone
+      const iosStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+      setIsPWA(standalone || iosStandalone)
+    }
+
+    check()
+
+    // Listen for display mode changes
+    const mq = window.matchMedia('(display-mode: standalone)')
+    mq.addEventListener('change', check)
+    return () => mq.removeEventListener('change', check)
+  }, [])
+
+  return isPWA
+}
+
 export default function MobileNav() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const isPWA = useIsPWA()
+
+  // Only show when running as installed PWA
+  if (!isPWA) return null
 
   const isActive = (href: string) => href === '/' ? pathname === '/' : pathname.startsWith(href)
-
-  // Show back button on inner pages (not home)
   const showBack = pathname !== '/'
 
   return (
     <>
-      {/* Back button — top left, mobile only, inner pages */}
+      {/* Back button — top left on inner pages */}
       {showBack && (
         <button
           onClick={() => navigate(-1)}
-          className="fixed top-[68px] left-4 z-40 lg:hidden flex items-center justify-center w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full shadow-md border border-slate-100 text-slate-600 active:scale-95 transition-transform"
+          className="fixed top-4 left-4 z-40 flex items-center justify-center w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full shadow-md border border-slate-100 text-slate-600 active:scale-95 transition-transform"
           aria-label="Go back"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -73,9 +99,11 @@ export default function MobileNav() {
         </button>
       )}
 
-      {/* Bottom navigation bar — mobile only */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-white border-t border-slate-100 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      {/* Bottom navigation bar */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
         <div className="flex items-center justify-around px-2 py-1">
           {tabs.map(tab => {
             const active = isActive(tab.href)
@@ -92,7 +120,7 @@ export default function MobileNav() {
             }
             return (
               <Link key={tab.href} to={tab.href}
-                className="flex flex-col items-center justify-center py-2 px-3 min-w-0 flex-1 active:scale-95 transition-transform">
+                className="relative flex flex-col items-center justify-center py-2 px-3 min-w-0 flex-1 active:scale-95 transition-transform">
                 {tab.icon(active)}
                 <span className={`text-[10px] font-semibold mt-0.5 truncate ${active ? 'text-primary-600' : 'text-slate-400'}`}>
                   {tab.label}
@@ -106,8 +134,8 @@ export default function MobileNav() {
         </div>
       </nav>
 
-      {/* Spacer so content doesn't hide behind bottom nav on mobile */}
-      <div className="h-20 lg:hidden" />
+      {/* Spacer so content doesn't hide behind bottom nav */}
+      <div className="h-20" />
     </>
   )
 }
