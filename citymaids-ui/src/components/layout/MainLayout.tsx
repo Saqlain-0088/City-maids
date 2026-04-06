@@ -4,6 +4,7 @@ import Header from './Header'
 import Footer from './Footer'
 import WhatsAppButton from '../ui/WhatsAppButton'
 import LeadPopup from '../ui/LeadPopup'
+import PWAInstallPrompt from '../ui/PWAInstallPrompt'
 
 export default function MainLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
@@ -18,6 +19,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
       <Footer />
       <WhatsAppButton />
       <LeadPopup />
+      <PWAInstallPrompt />
     </div>
   )
 }
