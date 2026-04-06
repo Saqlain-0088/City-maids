@@ -5,10 +5,10 @@ import Footer from './Footer'
 import WhatsAppButton from '../ui/WhatsAppButton'
 import LeadPopup from '../ui/LeadPopup'
 import PWAInstallPrompt from '../ui/PWAInstallPrompt'
+import MobileNav from '../ui/MobileNav'
 
 export default function MainLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
-  // Home page hero overlaps the transparent header — no spacer needed
   const isHome = pathname === '/'
 
   return (
@@ -20,6 +20,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
       <WhatsAppButton />
       <LeadPopup />
       <PWAInstallPrompt />
+      <MobileNav />
     </div>
   )
 }
