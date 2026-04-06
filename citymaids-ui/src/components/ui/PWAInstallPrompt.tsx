@@ -17,8 +17,8 @@ export default function PWAInstallPrompt() {
     const handler = (e: Event) => {
       e.preventDefault()
       setDeferredPrompt(e as BeforeInstallPromptEvent)
-      // Show after 30 seconds
-      setTimeout(() => setShow(true), 30000)
+      // Show after 5 seconds
+      setTimeout(() => setShow(true), 5000)
     }
 
     window.addEventListener('beforeinstallprompt', handler)
